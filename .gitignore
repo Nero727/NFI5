@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.dist-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+.env
+*.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build/output
+dist/
+build/
+*.log
+logs/
+.cache/
+
+# Freqtrade user data (generated/large)
+user_data/data/
+user_data/backtest_results/
+user_data/hyperopt_results/
+user_data/plot*/
+freqtrade.db
+*.sqlite*
+
+# Archives
+*.zip
+

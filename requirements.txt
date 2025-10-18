@@ -1,0 +1,3 @@
+freqtrade[all]
+TA-Lib==0.4.28
+
