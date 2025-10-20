@@ -1,3 +1,4 @@
 freqtrade[all]
-TA-Lib==0.4.28
-
+pandas_ta>=0.3.14
+# TA-Lib is optional now (strategy falls back to pandas_ta if missing)
+# TA-Lib==0.4.28

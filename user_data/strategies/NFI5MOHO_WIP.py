@@ -1,6 +1,54 @@
 import freqtrade.vendor.qtpylib.indicators as qtpylib
 import numpy as np
-import talib.abstract as ta
+
+# TA-Lib is preferred, but provide a pandas_ta fallback for newer environments
+try:
+    import talib.abstract as ta  # type: ignore
+    _TA_SOURCE = 'talib'
+except Exception:  # pragma: no cover - fallback path
+    # Lightweight compatibility layer mapping TA-Lib calls to pandas_ta
+    import pandas as pd  # type: ignore
+    import pandas_ta as pta  # type: ignore
+
+    _TA_SOURCE = 'pandas_ta'
+
+    class _TACompat:
+        @staticmethod
+        def _s(x):
+            # Accept either a DataFrame with 'close' or a Series
+            if isinstance(x, pd.Series):
+                return x
+            if isinstance(x, pd.DataFrame) and 'close' in x.columns:
+                return x['close']
+            raise ValueError("Indicator input must be Series or DataFrame with 'close' column")
+
+        @staticmethod
+        def EMA(x, timeperiod=30):
+            return pta.ema(_TACompat._s(x), length=int(timeperiod))
+
+        @staticmethod
+        def SMA(x, timeperiod=30):
+            return pta.sma(_TACompat._s(x), length=int(timeperiod))
+
+        @staticmethod
+        def TRIMA(x, timeperiod=30):
+            return pta.trima(_TACompat._s(x), length=int(timeperiod))
+
+        @staticmethod
+        def T3(x, timeperiod=30, vfactor=0.7):
+            # pandas_ta.t3 uses length and vfactor
+            return pta.t3(_TACompat._s(x), length=int(timeperiod), vfactor=float(vfactor))
+
+        @staticmethod
+        def KAMA(x, timeperiod=30):
+            return pta.kama(_TACompat._s(x), length=int(timeperiod))
+
+        @staticmethod
+        def RSI(x, timeperiod=14):
+            return pta.rsi(_TACompat._s(x), length=int(timeperiod))
+
+    # alias for strategy code
+    ta = _TACompat  # type: ignore
 from freqtrade.strategy.interface import IStrategy
 from freqtrade.strategy import (merge_informative_pair,
                                 DecimalParameter, IntParameter, CategoricalParameter)
