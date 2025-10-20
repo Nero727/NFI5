@@ -1,6 +1,6 @@
 freqtrade[all]
 # pandas-ta provides the module `pandas_ta`.
 # Pin a version compatible with Python 3.10/3.11.
-pandas-ta==0.3.14b0
+pandas-ta==0.4.0
 # TA-Lib is optional now (strategy falls back to pandas_ta if missing)
 # TA-Lib==0.4.28
