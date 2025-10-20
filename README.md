@@ -63,12 +63,34 @@ $cfg.pairlists[0].pair_whitelist = $pairs
 $cfg | ConvertTo-Json -Depth 10 | Set-Content .\config.json
 ```
 
-## Download data and run backtest
+## Download data (390 days, 5m base + 1h informative)
 ```
-freqtrade download-data --config .\config.json --timeframe 5m --days 60
+# If PATH doesn't find freqtrade, use: .\.venv\Scripts\python.exe -m freqtrade <cmd>
+
+# 1h informative timeframe (used by the strategy)
+freqtrade download-data --config .\config.json --timeframe 1h --days 390
+
+# 5m base timeframe
+freqtrade download-data --config .\config.json --timeframe 5m --days 390
+
+# Backtest on 5m (will use 1h data automatically)
 freqtrade backtesting --config .\config.json --strategy NFI5MOHO_WIP --timeframe 5m --export trades
 ```
-- Results: `user_data\backtest_results` (a zip + meta/json files)
+- Results: `user_data\backtest_results` (zip + json/meta)
+
+### If you see "No pairs available for download"
+- Ensure `pairlists[0]` is `{"method": "StaticPairList", "pair_whitelist": ["BTC/USDC", ...]}` (array of strings).
+- Ensure `exchange.name = "binance"` and `exchange.trading_mode = "spot"`.
+- Fallback (broader compatibility): also set `exchange.pair_whitelist` to the same array.
+  - PowerShell example:
+    - `$pairs = Get-Content -Raw .\user_data\usdc_pairs.json | ConvertFrom-Json`
+    - `$cfg = Get-Content -Raw .\config.json | ConvertFrom-Json`
+    - `$cfg.pairlists = @(@{ method = "StaticPairList"; pair_whitelist = @($pairs) })`
+    - `if (-not ($cfg.exchange.PSObject.Properties.Name -contains 'trading_mode')) { $cfg.exchange | Add-Member -NotePropertyName trading_mode -NotePropertyValue 'spot' }`
+    - `if (-not ($cfg.exchange.PSObject.Properties.Name -contains 'pair_whitelist')) { $cfg.exchange | Add-Member -NotePropertyName pair_whitelist -NotePropertyValue @($pairs) } else { $cfg.exchange.pair_whitelist = @($pairs) }`
+    - `$cfg | ConvertTo-Json -Depth 12 | Set-Content .\config.json`
+- Sanity check with a tiny list first:
+  - Set whitelist to `@("BTC/USDC","ETH/USDC")`, run download, then restore full USDC list.
 
 ## Troubleshooting
 - `TA-Lib` build error (missing `ta_libc.h`): install a prebuilt wheel, or install TA‑Lib C lib to `C:\ta-lib` and set env vars:
