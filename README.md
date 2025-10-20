@@ -2,6 +2,33 @@
 
 Backtesting the `NFI5MOHO_WIP` strategy on Binance USDC spot pairs.
 
+## Quick Start
+- Activate venv and cd into repo
+  - `python -m venv .venv`
+  - `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+  - `.\.venv\Scripts\Activate.ps1`
+  - `python -m pip install -U pip`
+  - `pip install TA-Lib "freqtrade[all]"`
+
+- Create config and set basics (once)
+  - `freqtrade new-config --config .\config.json`
+  - Set `strategy = "NFI5MOHO_WIP"`, `strategy_path = .\user_data\strategies`, `timeframe = 5m`, `stake_currency = USDC`, `exchange.name = binance`, `exchange.trading_mode = spot`.
+
+- Generate Binance USDC pairs and inject
+  - `freqtrade list-pairs --exchange binance --trading-mode spot --quote USDC --print-json > .\user_data\usdc_pairs.json`
+  - `$pairs = Get-Content -Raw .\user_data\usdc_pairs.json | ConvertFrom-Json`
+  - `$cfg = Get-Content -Raw .\config.json | ConvertFrom-Json`
+  - `$cfg.pairlists = @(@{ method = "StaticPairList"; pair_whitelist = @($pairs) })`
+  - `if (-not ($cfg.exchange.PSObject.Properties.Name -contains 'trading_mode')) { $cfg.exchange | Add-Member -NotePropertyName trading_mode -NotePropertyValue 'spot' }`
+  - `$cfg | ConvertTo-Json -Depth 12 | Set-Content .\config.json`
+
+- Download data (390 days) and backtest
+  - `freqtrade download-data --config .\config.json --timeframe 1h --days 390`
+  - `freqtrade download-data --config .\config.json --timeframe 5m --days 390`
+  - `freqtrade backtesting --config .\config.json --strategy NFI5MOHO_WIP --timeframe 5m --export trades`
+
+Tip: If PATH can’t find `freqtrade`, use `.\.venv\Scripts\python.exe -m freqtrade <command>`.
+
 ## Requirements
 - Windows with Python 3.10+ (64‑bit)
 - Git
