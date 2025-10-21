@@ -1,6 +1,10 @@
-freqtrade[all]
-# pandas-ta provides the module `pandas_ta`.
-# Pin a version compatible with Python 3.10/3.11.
-pandas-ta==0.4.0
+# Minimal, cross-platform dependencies to run backtests
+freqtrade
+# Pre-release compatible for Python 3.12; pin exact version for reproducibility
+pandas-ta==0.4.71b0
+pyarrow>=14.0
+
+# Optional: If you want TA-Lib, install a matching wheel manually, then uncomment:
+# TA-Lib==0.4.28
 # TA-Lib is optional now (strategy falls back to pandas_ta if missing)
 # TA-Lib==0.4.28
