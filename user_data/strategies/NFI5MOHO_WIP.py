@@ -311,7 +311,7 @@ class NFI5MOHO_WIP(IStrategy):
 
     # Optional ML-based exit layer (meta-exit)
     # Disabled by default; requires a model file in user_data/models.
-    ml_exit_enable = CategoricalParameter([True, False], default=False, space='sell', optimize=False, load=True)
+    ml_exit_enable = CategoricalParameter([True, False], default=True, space='sell', optimize=False, load=True)
     ml_exit_min_age_minutes = IntParameter(5, 240, default=20, space='sell', optimize=False, load=True)
     # Apply ML only within this profit window (focus on small losers / flat trades)
     ml_exit_profit_min = DecimalParameter(-0.20, 0.00, default=-0.05, space='sell', decimals=3, optimize=False, load=True)
