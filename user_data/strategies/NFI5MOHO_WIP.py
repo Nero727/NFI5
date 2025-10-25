@@ -56,6 +56,13 @@ from pandas import DataFrame
 from functools import reduce
 from freqtrade.persistence import Trade
 from datetime import datetime
+from typing import Optional  # noqa: F401
+
+# Optional ML exit filter (no hard dependency)
+try:
+    from ml_exit_filter import MLExitFilter  # type: ignore
+except Exception:
+    MLExitFilter = None  # type: ignore
 
 
 ###########################################################################################################
@@ -301,6 +308,15 @@ class NFI5MOHO_WIP(IStrategy):
     }
 
     #############################################################
+
+    # Optional ML-based exit layer (meta-exit)
+    # Disabled by default; requires a model file in user_data/models.
+    ml_exit_enable = CategoricalParameter([True, False], default=False, space='sell', optimize=False, load=True)
+    ml_exit_min_age_minutes = IntParameter(5, 240, default=20, space='sell', optimize=False, load=True)
+    # Apply ML only within this profit window (focus on small losers / flat trades)
+    ml_exit_profit_min = DecimalParameter(-0.20, 0.00, default=-0.05, space='sell', decimals=3, optimize=False, load=True)
+    ml_exit_profit_max = DecimalParameter(-0.02, 0.05, default=0.02, space='sell', decimals=3, optimize=False, load=True)
+    ml_exit_threshold = DecimalParameter(0.50, 0.90, default=0.60, space='sell', decimals=2, optimize=False, load=True)
 
     buy_condition_1_enable = CategoricalParameter([True, False], default=True, space='buy', optimize=False, load=True)
     buy_condition_2_enable = CategoricalParameter([True, False], default=True, space='buy', optimize=False, load=True)
@@ -590,6 +606,70 @@ class NFI5MOHO_WIP(IStrategy):
 
             elif (current_profit < -0.0) & (last_candle['close'] < last_candle['ema_200']) & (((last_candle['ema_200'] - last_candle['close']) / last_candle['close']) < self.sell_custom_stoploss_under_rel_1.value) & (last_candle['rsi'] > last_candle['rsi_1h'] + self.sell_custom_stoploss_under_rsi_diff_1.value):
                 return 'signal_stoploss_u_1'
+
+            # ML-based meta-exit (optional, off by default)
+            try:
+                if self.ml_exit_enable.value and MLExitFilter is not None:
+                    ml = getattr(self, '_ml_exit', None)
+                    if ml is None:
+                        try:
+                            self._ml_exit = MLExitFilter()
+                        except Exception:
+                            self._ml_exit = None
+                        ml = self._ml_exit
+
+                    if ml is not None and ml.available():
+                        # Trade age in minutes
+                        try:
+                            opened = getattr(trade, 'open_date_utc', None) or getattr(trade, 'open_date', None)
+                            age_min = (current_time - opened).total_seconds() / 60.0 if opened is not None else 1e9
+                        except Exception:
+                            age_min = 1e9
+
+                        if (age_min >= float(self.ml_exit_min_age_minutes.value)
+                            and current_profit <= float(self.ml_exit_profit_max.value)
+                            and current_profit >= float(self.ml_exit_profit_min.value)):
+
+                            # Build features mostly from existing indicators
+                            def _safe(name: str) -> float:
+                                try:
+                                    v = float(last_candle[name])
+                                    if not (v == v):  # NaN check
+                                        return 0.0
+                                    return v
+                                except Exception:
+                                    return 0.0
+
+                            ema20 = _safe('ema_20')
+                            ema50 = _safe('ema_50')
+                            ema200 = _safe('ema_200')
+                            close = _safe('close')
+                            rsi = _safe('rsi')
+                            rsi_1h = _safe('rsi_1h')
+                            mfi = _safe('mfi')
+                            ewo = _safe('ewo')
+                            chop = _safe('chop')
+
+                            retrace = max(0.0, float(max_profit) - max(float(current_profit), 0.0))
+
+                            feats = {
+                                'rsi': rsi,
+                                'rsi_1h': rsi_1h,
+                                'mfi': mfi,
+                                'ewo': ewo,
+                                'ema_rel_20': (close / ema20) if ema20 > 0 else 0.0,
+                                'ema_rel_50': (close / ema50) if ema50 > 0 else 0.0,
+                                'ema_rel_200': (close / ema200) if ema200 > 0 else 0.0,
+                                'retrace': retrace,
+                                'chop': chop,
+                            }
+
+                            p_bad = ml.predict_bad_prob(feats)
+                            if p_bad is not None and p_bad >= float(self.ml_exit_threshold.value):
+                                return 'ml_exit'
+            except Exception:
+                # Fail-quiet: if anything goes wrong, ignore ML and continue
+                pass
 
         return None
 
