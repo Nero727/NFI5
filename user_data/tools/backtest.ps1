@@ -11,6 +11,7 @@ param(
   [string]$Strategy = "NFI5MOHO_WIP",
   [string]$Label = "run",
   [string]$Timeframe = "5m",
+  [string]$Timerange = "",
   [switch]$SaveSummary = $true
 )
 
@@ -23,7 +24,11 @@ $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
 $outBase = Join-Path $resultsDir ("backtest-result-" + $Label)
 
 # Run backtest and capture full console output.
-$raw = & python -m freqtrade backtesting --config $Config --strategy $Strategy --timeframe $Timeframe --export trades --export-filename $outBase 2>&1 | Out-String
+if ([string]::IsNullOrWhiteSpace($Timerange)) {
+  $raw = & python -m freqtrade backtesting --config $Config --strategy $Strategy --timeframe $Timeframe --export trades --export-filename $outBase 2>&1 | Out-String
+} else {
+  $raw = & python -m freqtrade backtesting --config $Config --strategy $Strategy --timeframe $Timeframe --timerange $Timerange --export trades --export-filename $outBase 2>&1 | Out-String
+}
 
 Write-Host "Backtest complete -> $outBase-*.zip"
 
