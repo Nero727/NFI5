@@ -56,4 +56,32 @@ Tip: Use python -m freqtrade to avoid PATH issues.
 ## Notes
 - Historical data is stored under user_data\data.
 - Backtest results are written to user_data\backtest_results.
-- See GETTING_STARTED.md for a full walk‑through.
+- See GETTING_STARTED.md for a full walk-through.
+
+## Handy Tools (Windows/PowerShell)
+Helper scripts live in `user_data/tools` to streamline common tasks:
+
+- Backtest and export with a label
+  - `pwsh user_data/tools/backtest.ps1 -Label ml_on -Strategy NFI5MOHO_WIP`
+  - Output: `user_data/backtest_results/backtest-result-ml_on-*.zip`
+
+- Build ML exit dataset and train model
+  - Latest backtest: `pwsh user_data/tools/build_ml.ps1`
+  - Specific trades zip: `pwsh user_data/tools/build_ml.ps1 -TradesZip user_data/backtest_results/<file>.zip`
+
+- Compare 2 backtests (overall + top-N pairs)
+  - `pwsh user_data/tools/compare.ps1 -A user_data/backtest_results/<ml_on>.zip -B user_data/backtest_results/<no_ml>.zip -Top 80`
+
+- Export equity curve CSV (optionally top-N pairs)
+  - All trades: `pwsh user_data/tools/equity.ps1 -Zip user_data/backtest_results/<file>.zip -Out user_data/backtest_results/equity.csv`
+  - Top 80 pairs only: `pwsh user_data/tools/equity.ps1 -Zip user_data/backtest_results/<file>.zip -Top 80 -Out user_data/backtest_results/equity_top80.csv`
+
+- Save a text summary of a backtest
+  - Latest run: `pwsh user_data/tools/summarize.ps1`
+  - Specific zip: `pwsh user_data/tools/summarize.ps1 -Zip user_data/backtest_results/<file>.zip -Out user_data/backtest_results/summary.txt`
+
+## Suggested Workflow
+1) Backtest (save 2 runs): ml_on and no_ml.
+2) Compare runs overall and on top-80 pairs.
+3) If you like top-80, export top-80 equity and visualize with the notebook (`user_data/notebooks/equity_curve_plot.ipynb`).
+4) Build dataset + train exit model when you want to iterate on ML exits.
