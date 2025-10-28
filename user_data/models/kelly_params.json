@@ -1,0 +1,9 @@
+{
+  "per_pair_f": {},
+  "kelly_fraction": 0.25,
+  "f_max": 0.02,
+  "base_risk_usd": 10.0,
+  "min_stake": 10.0,
+  "max_stake": 500.0,
+  "fallback_f": 0.0
+}
