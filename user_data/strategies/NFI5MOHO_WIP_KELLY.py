@@ -25,7 +25,7 @@ class NFI5MOHO_WIP_KELLY(NFI5MOHO_WIP):
                 self._kelly_cache = {
                     'per_pair_f': {},
                     'kelly_fraction': 0.25,
-                    'f_max': 0.02,
+                    'f_max': 1.0,
                     'base_risk_usd': 10.0,
                     'min_stake': 0.0,   # allow Kelly to size down if needed
                     'max_stake': 500.0,
