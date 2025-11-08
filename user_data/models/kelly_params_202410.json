@@ -1,0 +1,11 @@
+{
+  "per_pair_f": {
+    "PIXEL/USDC": 0.0
+  },
+  "kelly_fraction": 0.25,
+  "f_max": 1.0,
+  "base_risk_usd": 10.0,
+  "min_stake": 0.0,
+  "max_stake": 1000000000.0,
+  "fallback_f": 0.0
+}

@@ -1,0 +1,15 @@
+{
+  "per_pair_f": {
+    "HYPER/USDC": 0.13829918496808774,
+    "IDEX/USDC": 0.11222014628342859,
+    "KERNEL/USDC": 0.1395903106754505,
+    "SPK/USDC": 0.059553551935454835,
+    "SAHARA/USDC": 0.030366684258332166
+  },
+  "kelly_fraction": 0.25,
+  "f_max": 1.0,
+  "base_risk_usd": 10.0,
+  "min_stake": 0.0,
+  "max_stake": 1000000000.0,
+  "fallback_f": 0.0
+}

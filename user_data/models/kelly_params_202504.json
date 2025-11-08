@@ -1,0 +1,12 @@
+{
+  "per_pair_f": {
+    "BROCCOLI714/USDC": 0.10019996666706736,
+    "GUN/USDC": 0.04256012870006326
+  },
+  "kelly_fraction": 0.25,
+  "f_max": 1.0,
+  "base_risk_usd": 10.0,
+  "min_stake": 0.0,
+  "max_stake": 1000000000.0,
+  "fallback_f": 0.0
+}

@@ -1,0 +1,13 @@
+{
+  "per_pair_f": {
+    "PNUT/USDC": 0.2039521895291971,
+    "INIT/USDC": 0.05284833892279461,
+    "1000CAT/USDC": 0.030703136133193976
+  },
+  "kelly_fraction": 0.25,
+  "f_max": 1.0,
+  "base_risk_usd": 10.0,
+  "min_stake": 0.0,
+  "max_stake": 1000000000.0,
+  "fallback_f": 0.0
+}

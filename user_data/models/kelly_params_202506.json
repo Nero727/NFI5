@@ -1,0 +1,14 @@
+{
+  "per_pair_f": {
+    "BMT/USDC": 0.1614845383456815,
+    "CHESS/USDC": 0.1717827757060069,
+    "HAEDAL/USDC": 0.11343470263641942,
+    "ANIME/USDC": 0.04031484707134064
+  },
+  "kelly_fraction": 0.25,
+  "f_max": 1.0,
+  "base_risk_usd": 10.0,
+  "min_stake": 0.0,
+  "max_stake": 1000000000.0,
+  "fallback_f": 0.0
+}
