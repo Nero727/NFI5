@@ -574,7 +574,7 @@
                                              ]
                       }
                   ],
-    "strategy":  "NFI5MOHO_WIP",
+    "strategy":  "NFI5MOHO_WIP_CUTOFF",
     "strategy_path":  ".\\user_data\\strategies",
     "telegram":  {
                      "enabled":  false,

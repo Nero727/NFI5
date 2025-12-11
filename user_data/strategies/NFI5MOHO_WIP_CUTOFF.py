@@ -204,8 +204,8 @@ class NFI5MOHO_WIP(IStrategy):
     minimal_roi = {
         "0": 0.08,
         "10": 0.04,
-        "30": 0.02,
-        "60": 0.01
+        "30": 0.03,
+        "60": 0.02
     }
 
     stoploss = -0.15
@@ -1336,8 +1336,12 @@ class NFI5MOHO_WIP_CUTOFF(NFI5MOHO_WIP):
     If a trade is still negative after `cutoff_minutes`, close at market (return 0 stoploss).
     """
 
+    # Default sizing (no custom stake): uses config stake settings
+    use_custom_stake_amount = False
     use_custom_stoploss = True
-    cutoff_minutes: float = 270.0  # 4.5 hours
+    use_custom_exit = True
+    cutoff_minutes: float = 240.0  # 4 hours
+    # position_size_fraction removed; sizing now defaults to config stake behavior
 
     def custom_stoploss(
         self,
@@ -1352,9 +1356,41 @@ class NFI5MOHO_WIP_CUTOFF(NFI5MOHO_WIP):
         try:
             opened = getattr(trade, "open_date_utc", None) or getattr(trade, "open_date", None)
             if opened:
-                minutes = (current_time - opened).total_seconds() / 60.0
+                ct = current_time
+                if getattr(opened, "tzinfo", None) is not None:
+                    opened = opened.replace(tzinfo=None)
+                if getattr(ct, "tzinfo", None) is not None:
+                    ct = ct.replace(tzinfo=None)
+                minutes = (ct - opened).total_seconds() / 60.0
                 if (minutes >= self.cutoff_minutes) and (current_profit < 0):
                     return 0.0  # exit now at market
+        except Exception:
+            return None
+        return None
+
+    def custom_exit(
+        self,
+        pair: str,
+        trade: Trade,
+        current_time: datetime,
+        current_rate: float,
+        current_profit: float,
+        **kwargs,
+    ) -> Optional[str]:
+        """
+        Secondary safeguard: exit negative trades after cutoff_minutes with a custom exit reason.
+        """
+        try:
+            opened = getattr(trade, "open_date_utc", None) or getattr(trade, "open_date", None)
+            if opened:
+                ct = current_time
+                if getattr(opened, "tzinfo", None) is not None:
+                    opened = opened.replace(tzinfo=None)
+                if getattr(ct, "tzinfo", None) is not None:
+                    ct = ct.replace(tzinfo=None)
+                minutes = (ct - opened).total_seconds() / 60.0
+                if (minutes >= self.cutoff_minutes) and (current_profit < 0):
+                    return "time_cutoff"
         except Exception:
             return None
         return None
